@@ -26,13 +26,14 @@
     <string name="cursive_model_unavailable">Não foi possível carregar a correção das vogais cursivas.</string>
     <string name="cursive_guide_progress">Acertos para ocultar o guia: %1$d de %2$d.</string>
     <string name="cursive_guide_hidden">Agora pratique sem o guia.</string>
-    <string name="cursive_a_practice_instruction">Siga o guia pontilhado para desenhar o A. Toque em Ver traçado para acompanhar o movimento.</string>
+    <string name="cursive_a_practice_instruction">Acompanhe a seta e depois desenhe o A sobre o pontilhado. Para rever, toque em Ver traçado.</string>
     <string name="cursive_a_correction_in_review">Correção automática do A em revisão.</string>
     <string name="cursive_e_title">E maiúsculo cursivo</string>
     <string name="cursive_i_title">I maiúsculo cursivo</string>
     <string name="cursive_o_title">O maiúsculo cursivo</string>
     <string name="cursive_u_title">U maiúsculo cursivo</string>
     <string name="cursive_letter_title">%1$s maiúsculo cursivo</string>
-    <string name="cursive_letter_instruction">Desenhe a letra e toque em OK. Enquanto o guia estiver visível, toque em Ver traçado para acompanhar a demonstração.</string>
+    <string name="cursive_letter_instruction">Acompanhe a seta. Depois, desenhe sobre o pontilhado e toque em OK.</string>
+    <string name="cursive_freehand_instruction">Desenhe a letra de memória e toque em OK.</string>
     <string name="cursive_canvas_description">Área para desenhar a letra %1$s cursiva</string>
 </resources>

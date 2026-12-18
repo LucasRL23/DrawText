@@ -68,6 +68,8 @@ public class CursiveLetterActivity extends AppCompatActivity {
             levelIndex = savedInstanceState.getInt(LEVEL_STATE);
             successes = savedInstanceState.getInt(SUCCESSES_STATE);
             practice.restoreDrawing(savedInstanceState.getFloatArray(DRAWING_STATE));
+        } else {
+            practice.showTracing();
         }
         showTracing.setOnClickListener(v -> practice.showTracing());
         clear.setOnClickListener(v -> practice.clearDrawing());
@@ -143,6 +145,8 @@ public class CursiveLetterActivity extends AppCompatActivity {
         boolean guideVisible = successes < SUCCESSES_TO_HIDE_GUIDE;
         practice.setGuideOpacity(1f - (float) successes / SUCCESSES_TO_HIDE_GUIDE);
         showTracing.setEnabled(guideVisible);
+        ((TextView) findViewById(R.id.cursive_instruction)).setText(guideVisible
+                ? R.string.cursive_letter_instruction : R.string.cursive_freehand_instruction);
         status.setText(guideVisible
                 ? getString(R.string.cursive_guide_progress, successes, SUCCESSES_TO_HIDE_GUIDE)
                 : getString(R.string.cursive_guide_hidden));
