@@ -2,6 +2,8 @@ package com.minhavida.drawtext;
 
 import android.content.Context;
 import android.content.Intent;
+import android.graphics.Bitmap;
+import android.graphics.Canvas;
 import android.os.SystemClock;
 import android.view.MotionEvent;
 import android.view.View;
@@ -52,6 +54,7 @@ public class ExerciseSessionTest {
                 Toolbar toolbar = activity.findViewById(R.id.toolbar);
                 assertTrue(toolbar.getMenu().findItem(R.id.menu_nivel1).isChecked());
                 CanvasView canvas = activity.findViewById(R.id.canvas);
+                verifyReplayAndTouch(activity, canvas);
                 canvas.buildDrawingCache();
                 View check = activity.findViewById(R.id.bt_find);
                 check.performClick();
@@ -60,6 +63,7 @@ public class ExerciseSessionTest {
                 assertEquals(1, classifier.calls);
                 assertFalse(check.isEnabled());
                 assertFalse(activity.findViewById(R.id.bt_clear).isEnabled());
+                assertFalse(activity.findViewById(R.id.show_tracing).isEnabled());
                 assertFalse(canvas.isEnabled());
                 MotionEvent touch = MotionEvent.obtain(0, 1, MotionEvent.ACTION_DOWN, 10, 10, 0);
                 try {
@@ -72,6 +76,7 @@ public class ExerciseSessionTest {
             scenario.onActivity(activity -> {
                 assertEquals(0.8f, ((ImageView) activity.findViewById(guideId)).getAlpha(), 0.001f);
                 assertTrue(activity.findViewById(R.id.canvas).isEnabled());
+                assertTrue(activity.findViewById(R.id.show_tracing).isEnabled());
                 Toolbar toolbar = activity.findViewById(R.id.toolbar);
                 toolbar.getMenu().performIdentifierAction(R.id.menu_nivel5, 0);
             });
@@ -100,6 +105,38 @@ public class ExerciseSessionTest {
                 assertEquals(View.GONE, activity.findViewById(R.id.iv_feedback).getVisibility());
                 assertTrue(activity.findViewById(R.id.bt_find).isEnabled());
             });
+        }
+    }
+
+    private void verifyReplayAndTouch(AppCompatActivity activity, CanvasView canvas) {
+        TracingOverlay overlay = activity.findViewById(R.id.tracing_overlay);
+        View replay = activity.findViewById(R.id.show_tracing);
+        Bitmap blank = Bitmap.createBitmap(180, 320, Bitmap.Config.ARGB_8888);
+        Bitmap frame = Bitmap.createBitmap(180, 320, Bitmap.Config.ARGB_8888);
+        Canvas display = new Canvas(frame);
+        display.scale(180f / overlay.getWidth(), 320f / overlay.getHeight());
+        MotionEvent down = MotionEvent.obtain(0, 1, MotionEvent.ACTION_DOWN, 30, 50, 0);
+        MotionEvent up = MotionEvent.obtain(0, 2, MotionEvent.ACTION_UP, 30, 50, 0);
+        try {
+            assertTrue(replay.performClick());
+            overlay.draw(display);
+            assertFalse(blank.sameAs(frame));
+            canvas.buildDrawingCache();
+            assertArrayEquals(new float[28 * 28], canvas.getPixelsArray(), 0f);
+            assertTrue(canvas.dispatchTouchEvent(down));
+            assertTrue(canvas.dispatchTouchEvent(up));
+            frame.eraseColor(0);
+            overlay.draw(display);
+            assertTrue("Touch should stop the demo", blank.sameAs(frame));
+            replay.performClick();
+            activity.findViewById(R.id.bt_clear).performClick();
+            overlay.draw(display);
+            assertTrue("Clear should stop the demo", blank.sameAs(frame));
+        } finally {
+            down.recycle();
+            up.recycle();
+            blank.recycle();
+            frame.recycle();
         }
     }
 

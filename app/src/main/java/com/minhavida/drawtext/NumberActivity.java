@@ -2,17 +2,11 @@ package com.minhavida.drawtext;
 
 import android.Manifest;
 import android.annotation.SuppressLint;
-import android.annotation.TargetApi;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
-import android.graphics.drawable.AnimatedVectorDrawable;
-import android.graphics.drawable.Drawable;
-import android.os.Build;
 import android.os.Bundle;
 import android.os.StrictMode;
 import android.preference.PreferenceManager;
-import androidx.annotation.RequiresApi;
-import androidx.vectordrawable.graphics.drawable.AnimatedVectorDrawableCompat;
 import androidx.core.app.ActivityCompat;
 import androidx.core.content.ContextCompat;
 import androidx.appcompat.app.ActionBar;
@@ -42,11 +36,9 @@ public class NumberActivity extends AppCompatActivity {
 
     private CanvasView canvasView;
     private int number;
-    private ImageView imageViewNumber;
     private ImageClassifier tfClassifier;
     private static final int REQUEST_CODE_PERMISSION = 1;
     private ExerciseSession session;
-
 
     @Override
     public boolean onCreateOptionsMenu(Menu menu)
@@ -68,7 +60,9 @@ public class NumberActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.number_activity);
-        session = new ExerciseSession(this, savedInstanceState);
+        number = getIntent().getIntExtra("number", 0);
+        session = new ExerciseSession(this, savedInstanceState, R.id.iv_number,
+                "dotted_number_" + number);
 
         canvasView = findViewById(R.id.canvas);
         canvasView.setActivity(this);
@@ -78,15 +72,11 @@ public class NumberActivity extends AppCompatActivity {
         StrictMode.VmPolicy.Builder builder = new StrictMode.VmPolicy.Builder();
         StrictMode.setVmPolicy(builder.build());
 
-        number = getIntent().getIntExtra("number", -1);
-
         boolean autoSoundEnabled = getIntent().getBooleanExtra("auto_sound_enabled", false);
 
         canvasView.setNumber(number);
 
-        imageViewNumber = findViewById(R.id.iv_number);
         ImageView ivPlaySound = findViewById(R.id.iv_playsound);
-
 
         if (autoSoundEnabled)
         {
@@ -105,8 +95,6 @@ public class NumberActivity extends AppCompatActivity {
                 Log.d("debug", number + " sound clicked");
             }
         });
-
-        loadNumber();
 
         checkWritingPermission();
 
@@ -139,7 +127,7 @@ public class NumberActivity extends AppCompatActivity {
                 
                 boolean correct = cls.getLabel().equals(String.valueOf(number))
                         && cls.getConf() > session.getRequiredConfidence();
-                session.showFeedback(correct, NumberActivity.this::loadNumber);
+                session.showFeedback(correct);
             }
         });
 
@@ -190,7 +178,6 @@ public class NumberActivity extends AppCompatActivity {
         queue.add(request);
     }
 
-
     private String getOrCreateUserId(){
         SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(getApplicationContext());
 
@@ -206,30 +193,6 @@ public class NumberActivity extends AppCompatActivity {
         }
 
         return userIdString;
-    }
-
-    @RequiresApi(api = Build.VERSION_CODES.LOLLIPOP)
-    private void loadNumber()
-    {
-        int drawableNumberId = getResources().getIdentifier("dotted_number_"+number, "drawable",
-                this.getPackageName());
-
-        imageViewNumber.setImageDrawable(AnimatedVectorDrawableCompat.create(
-                this, drawableNumberId));
-
-        imageViewNumber.setAlpha(session.getGuideOpacity());
-
-        Drawable drawable = imageViewNumber.getDrawable();
-        if (drawable instanceof AnimatedVectorDrawableCompat)
-        {
-            AnimatedVectorDrawableCompat avdc = (AnimatedVectorDrawableCompat) drawable;
-            avdc.start();
-        }
-        else if(drawable instanceof AnimatedVectorDrawable)
-        {
-            AnimatedVectorDrawable avd = (AnimatedVectorDrawable) drawable;
-            avd.start();
-        }
     }
 
     private void loadModel()
@@ -259,13 +222,6 @@ public class NumberActivity extends AppCompatActivity {
         if (session != null) session.close();
         if (tfClassifier != null) tfClassifier.close();
         super.onDestroy();
-    }
-    @TargetApi(Build.VERSION_CODES.KITKAT)
-    public void clearCanvas (View v)
-    {
-        Log.d("debug", "Canvas cleaned!");
-        Log.d("debug", canvasView.toString());
-        canvasView.clearCanvas();
     }
 
     private void checkWritingPermission() {

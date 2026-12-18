@@ -7,13 +7,8 @@ import com.minhavida.drawtext.ImageClassifier;
 import com.minhavida.drawtext.R;
 
 import android.annotation.SuppressLint;
-import android.annotation.TargetApi;
 import android.content.SharedPreferences;
-import android.graphics.drawable.AnimatedVectorDrawable;
-import android.graphics.drawable.Drawable;
-import android.os.Build;
 import android.preference.PreferenceManager;
-import androidx.vectordrawable.graphics.drawable.AnimatedVectorDrawableCompat;
 import androidx.appcompat.app.ActionBar;
 import androidx.appcompat.app.AppCompatActivity;
 import android.os.Bundle;
@@ -23,7 +18,6 @@ import android.view.Menu;
 import android.view.MenuItem;
 import android.view.View;
 import android.widget.Button;
-import android.widget.ImageView;
 
 import com.android.volley.DefaultRetryPolicy;
 import com.android.volley.RequestQueue;
@@ -43,7 +37,6 @@ public class PrintLetterConsonantActivity extends AppCompatActivity {
     private CanvasView canvasView;
     private int number;
     private boolean autoSoundEnabled = false;
-    private ImageView imageViewLetterConsonant, ivPlaySound;
     private ImageClassifier tfClassifier;
     private ExerciseSession session;
 
@@ -51,7 +44,9 @@ public class PrintLetterConsonantActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_print_letter_consonant);
-        session = new ExerciseSession(this, savedInstanceState);
+        number = getIntent().getIntExtra("letter", 0);
+        session = new ExerciseSession(this, savedInstanceState, R.id.iv_letter_consonant,
+                "dotted_letter_print_" + (char) ('a' + number));
 
         Toolbar toolbar = (Toolbar) findViewById(R.id.toolbar);
         setSupportActionBar(toolbar);
@@ -62,8 +57,6 @@ public class PrintLetterConsonantActivity extends AppCompatActivity {
             bar.setHomeButtonEnabled(true);
         }
 
-        number = getIntent().getIntExtra("letter", 0);
-
         autoSoundEnabled = getIntent().getBooleanExtra("auto_sound_enabled", false);
 
         canvasView = findViewById(R.id.canvas);
@@ -72,10 +65,6 @@ public class PrintLetterConsonantActivity extends AppCompatActivity {
         canvasView.setDrawingCacheEnabled(true);
         canvasView.setNumber(number);
 
-        imageViewLetterConsonant = findViewById(R.id.iv_letter_consonant);
-        ivPlaySound = findViewById(R.id.iv_playsound);
-
-        loadLetter();
         loadModel();
 
         final String arr[] = {"A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L", "M", "N",
@@ -117,12 +106,11 @@ public class PrintLetterConsonantActivity extends AppCompatActivity {
 
                 boolean correct = cls.getLabel().equals(arr[number])
                         && cls.getConf() > effectiveThreshold;
-                session.showFeedback(correct, PrintLetterConsonantActivity.this::loadLetter);
+                session.showFeedback(correct);
             }
         });
 
     }
-
 
     void saveStatisticsToSpreadSheet(final String label, final String prediction, final float confidence,
                                      final double difficultyLevel) {
@@ -161,7 +149,6 @@ public class PrintLetterConsonantActivity extends AppCompatActivity {
         queue.add(request);
     }
 
-
     private String getOrCreateUserId(){
         SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(getApplicationContext());
 
@@ -177,54 +164,6 @@ public class PrintLetterConsonantActivity extends AppCompatActivity {
         }
 
         return userIdString;
-    }
-
-    private void loadLetter()
-    {
-        Map<Integer, Character> map = new HashMap<>();
-        map.put(1, 'b');
-        map.put(2, 'c');
-        map.put(3, 'd');
-        map.put(5, 'f');
-        map.put(6, 'g');
-        map.put(7, 'h');
-        map.put(8, 'i');
-        map.put(9, 'j');
-        map.put(10, 'k');
-        map.put(11, 'l');
-        map.put(12, 'm');
-        map.put(13, 'n');
-        map.put(15, 'p');
-        map.put(16, 'q');
-        map.put(17, 'r');
-        map.put(18, 's');
-        map.put(19, 't');
-        map.put(21, 'v');
-        map.put(22, 'w');
-        map.put(23, 'x');
-        map.put(24, 'y');
-        map.put(25, 'z');
-
-        int drawableNumberId = getResources().getIdentifier("dotted_letter_print_"+map.get(number),
-                "drawable",
-                this.getPackageName());
-
-        imageViewLetterConsonant.setImageDrawable(AnimatedVectorDrawableCompat.create(
-                this, drawableNumberId));
-
-        imageViewLetterConsonant.setAlpha(session.getGuideOpacity());
-
-        Drawable drawable = imageViewLetterConsonant.getDrawable();
-        if (drawable instanceof AnimatedVectorDrawableCompat)
-        {
-            AnimatedVectorDrawableCompat avdc = (AnimatedVectorDrawableCompat) drawable;
-            avdc.start();
-        }
-        else if(drawable instanceof AnimatedVectorDrawable)
-        {
-            AnimatedVectorDrawable avd = (AnimatedVectorDrawable) drawable;
-            avd.start();
-        }
     }
 
     @Override
@@ -304,11 +243,4 @@ public class PrintLetterConsonantActivity extends AppCompatActivity {
         super.onDestroy();
     }
 
-    @TargetApi(Build.VERSION_CODES.KITKAT)
-    public void clearCanvas (View v)
-    {
-        Log.d("debug", "Canvas cleaned!");
-        Log.d("debug", canvasView.toString());
-        canvasView.clearCanvas();
-    }
 }

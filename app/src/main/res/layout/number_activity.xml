@@ -32,7 +32,8 @@
         tools:context="com.minhavida.drawtext.NumberActivity">
 
         <FrameLayout
-            android:layout_width="wrap_content"
+            android:layout_width="match_parent"
+            android:layout_alignParentTop="true"
             android:layout_above="@+id/layout_buttons"
             android:layout_height="wrap_content"
             android:layout_marginStart="4dp"
@@ -45,7 +46,7 @@
                 android:layout_height="match_parent"
                 android:id="@+id/iv_number"
                 android:layout_marginTop="28dp"
-                android:scaleType="centerCrop"
+                android:scaleType="fitCenter"
                 tools:ignore="ContentDescription" />
 
             <com.minhavida.drawtext.CanvasView
@@ -54,6 +55,13 @@
                 android:layout_marginTop="28dp"
                 android:layout_height="match_parent"
                 android:focusableInTouchMode="true" />
+
+            <com.minhavida.drawtext.TracingOverlay
+                android:id="@+id/tracing_overlay"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:layout_marginTop="28dp"
+                android:importantForAccessibility="no" />
 
             <ImageView
                 android:id="@+id/iv_playsound"
@@ -77,44 +85,7 @@
 
         </FrameLayout>
 
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:id="@+id/layout_buttons"
-            android:orientation="horizontal"
-            android:layout_height="wrap_content"
-            android:layout_alignParentBottom="true"
-            android:gravity="center_vertical"
-            android:background="#FFF"
-            android:layout_marginEnd="20dp"
-            android:layout_marginStart="20dp"
-            android:layout_alignParentStart="true">
-
-            <Button
-                android:id="@+id/bt_find"
-                android:layout_weight="1"
-                android:layout_width="match_parent"
-                android:layout_gravity="center"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="8dp"
-                android:layout_marginBottom="16dp"
-                android:textSize="16sp"
-                android:text="OK"
-                tools:ignore="HardcodedText" />
-
-            <Button
-                android:id="@+id/bt_clear"
-                android:layout_weight="1"
-                android:layout_gravity="center"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginBottom="16dp"
-                android:layout_marginEnd="8dp"
-                android:text="LIMPAR"
-                android:textSize="16sp"
-                android:onClick="clearCanvas"
-                tools:ignore="HardcodedText" />
-
-        </LinearLayout>
+        <include layout="@layout/exercise_buttons" />
 
     </RelativeLayout>
 

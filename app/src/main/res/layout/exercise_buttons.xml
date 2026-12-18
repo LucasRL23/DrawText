@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/layout_buttons"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_alignParentBottom="true"
+    android:gravity="center_vertical"
+    android:orientation="horizontal"
+    android:paddingHorizontal="12dp"
+    android:paddingBottom="16dp">
+
+    <Button
+        android:id="@+id/show_tracing"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1.4"
+        android:minWidth="0dp"
+        android:minHeight="48dp"
+        android:text="@string/cursive_show_tracing" />
+
+    <Button
+        android:id="@+id/bt_clear"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="8dp"
+        android:layout_weight="1"
+        android:minWidth="0dp"
+        android:minHeight="48dp"
+        android:text="@string/cursive_clear" />
+
+    <Button
+        android:id="@+id/bt_find"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="0.7"
+        android:minWidth="0dp"
+        android:minHeight="48dp"
+        android:text="@string/cursive_check" />
+</LinearLayout>

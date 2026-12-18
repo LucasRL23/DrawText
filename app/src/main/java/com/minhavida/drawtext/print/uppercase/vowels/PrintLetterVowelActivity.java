@@ -7,14 +7,9 @@ import com.minhavida.drawtext.ImageClassifier;
 import com.minhavida.drawtext.R;
 
 import android.annotation.SuppressLint;
-import android.annotation.TargetApi;
 import android.content.SharedPreferences;
-import android.graphics.drawable.AnimatedVectorDrawable;
-import android.graphics.drawable.Drawable;
-import android.os.Build;
 import android.os.Bundle;
 import android.preference.PreferenceManager;
-import androidx.vectordrawable.graphics.drawable.AnimatedVectorDrawableCompat;
 import androidx.appcompat.app.ActionBar;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.widget.Toolbar;
@@ -42,16 +37,16 @@ public class PrintLetterVowelActivity extends AppCompatActivity {
 
     private CanvasView canvasView;
     private int number;
-    private ImageView imageViewLetterVowel;
     private ImageClassifier tfClassifier;
     private ExerciseSession session;
-
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_print_letter_vowel);
-        session = new ExerciseSession(this, savedInstanceState);
+        number = getIntent().getIntExtra("letter", 0);
+        session = new ExerciseSession(this, savedInstanceState, R.id.iv_letter_vowel,
+                "dotted_letter_print_" + (char) ('a' + number));
         Toolbar toolbar = (Toolbar) findViewById(R.id.toolbar);
         setSupportActionBar(toolbar);
         ActionBar bar = getSupportActionBar();
@@ -60,9 +55,6 @@ public class PrintLetterVowelActivity extends AppCompatActivity {
             bar.setDisplayHomeAsUpEnabled(true);
             bar.setHomeButtonEnabled(true);
         }
-
-        number = getIntent().getIntExtra("letter", 0);
-        //number += 10;
 
         boolean autoSoundEnabled = getIntent().getBooleanExtra("auto_sound_enabled", false);
 
@@ -80,7 +72,6 @@ public class PrintLetterVowelActivity extends AppCompatActivity {
 
         canvasView.setNumber(number);
 
-        imageViewLetterVowel = findViewById(R.id.iv_letter_vowel);
         ImageView ivPlaySound = findViewById(R.id.iv_playsound);
         ivPlaySound.setOnClickListener(new View.OnClickListener() {
             @Override
@@ -90,8 +81,6 @@ public class PrintLetterVowelActivity extends AppCompatActivity {
                 session.playSound(drawableNumberId, 0.15f);
             }
         });
-
-        loadLetter();
 
         loadModel();
 
@@ -129,7 +118,7 @@ public class PrintLetterVowelActivity extends AppCompatActivity {
 
                 boolean correct = cls.getLabel().equals(arr[number])
                         && cls.getConf() > effectiveThreshold;
-                session.showFeedback(correct, PrintLetterVowelActivity.this::loadLetter);
+                session.showFeedback(correct);
             }
         });
 
@@ -172,7 +161,6 @@ public class PrintLetterVowelActivity extends AppCompatActivity {
         queue.add(request);
     }
 
-
     private String getOrCreateUserId(){
         SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(getApplicationContext());
 
@@ -188,38 +176,6 @@ public class PrintLetterVowelActivity extends AppCompatActivity {
         }
 
         return userIdString;
-    }
-
-
-    private void loadLetter()
-    {
-        Map<Integer, Character> map = new HashMap<>();
-        map.put(0, 'a');
-        map.put(4, 'e');
-        map.put(8, 'i');
-        map.put(14, 'o');
-        map.put(20, 'u');
-
-        int drawableNumberId = getResources().getIdentifier("dotted_letter_print_"+map.get(number),
-                "drawable",
-                this.getPackageName());
-
-        imageViewLetterVowel.setImageDrawable(AnimatedVectorDrawableCompat.create(
-                this, drawableNumberId));
-
-        imageViewLetterVowel.setAlpha(session.getGuideOpacity());
-
-        Drawable drawable = imageViewLetterVowel.getDrawable();
-        if (drawable instanceof AnimatedVectorDrawableCompat)
-        {
-            AnimatedVectorDrawableCompat avdc = (AnimatedVectorDrawableCompat) drawable;
-            avdc.start();
-        }
-        else if(drawable instanceof AnimatedVectorDrawable)
-        {
-            AnimatedVectorDrawable avd = (AnimatedVectorDrawable) drawable;
-            avd.start();
-        }
     }
 
     @Override
@@ -292,14 +248,6 @@ public class PrintLetterVowelActivity extends AppCompatActivity {
         if (session != null) session.close();
         if (tfClassifier != null) tfClassifier.close();
         super.onDestroy();
-    }
-
-    @TargetApi(Build.VERSION_CODES.KITKAT)
-    public void clearCanvas (View v)
-    {
-        Log.d("debug", "Canvas cleaned!");
-        Log.d("debug", canvasView.toString());
-        canvasView.clearCanvas();
     }
 
 }

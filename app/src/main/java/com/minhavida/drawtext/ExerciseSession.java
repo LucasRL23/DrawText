@@ -6,6 +6,7 @@ import android.os.Handler;
 import android.os.Looper;
 import android.view.Menu;
 import android.view.MenuItem;
+import android.view.MotionEvent;
 import android.view.View;
 import android.view.animation.AnimationUtils;
 import android.widget.ImageView;
@@ -22,6 +23,9 @@ public final class ExerciseSession {
 
     private final AppCompatActivity activity;
     private final CanvasView canvas;
+    private final ImageView guide;
+    private final TracingOverlay overlay;
+    private final View replay;
     private final ImageView feedback;
     private final View check;
     private final View clear;
@@ -31,9 +35,12 @@ public final class ExerciseSession {
     private int successes;
     private boolean feedbackShowing;
 
-    public ExerciseSession(AppCompatActivity activity, Bundle savedState) {
+    public ExerciseSession(AppCompatActivity activity, Bundle savedState, int guideId, String drawableName) {
         this.activity = activity;
         canvas = activity.findViewById(R.id.canvas);
+        guide = activity.findViewById(guideId);
+        overlay = activity.findViewById(R.id.tracing_overlay);
+        replay = activity.findViewById(R.id.show_tracing);
         feedback = activity.findViewById(R.id.iv_feedback);
         feedback.setVisibility(View.GONE);
         check = activity.findViewById(R.id.bt_find);
@@ -42,6 +49,21 @@ public final class ExerciseSession {
             levelIndex = Math.max(0, Math.min(CONFIDENCE.length - 1, savedState.getInt(LEVEL_STATE)));
             successes = Math.max(0, Math.min(SUCCESSES_TO_HIDE_GUIDE, savedState.getInt(SUCCESSES_STATE)));
         }
+        int drawableId = activity.getResources().getIdentifier(drawableName, "drawable", activity.getPackageName());
+        overlay.bind(guide, drawableId);
+        updateGuide();
+        if (savedState == null) overlay.start();
+        replay.setOnClickListener(v -> {
+            if (replay.isEnabled()) overlay.start();
+        });
+        clear.setOnClickListener(v -> {
+            overlay.stop();
+            canvas.clearCanvas();
+        });
+        canvas.setOnTouchListener((v, event) -> {
+            if (event.getActionMasked() == MotionEvent.ACTION_DOWN) overlay.stop();
+            return false;
+        });
     }
 
     public boolean createMenu(Menu menu) {
@@ -65,18 +87,21 @@ public final class ExerciseSession {
         return CONFIDENCE[levelIndex];
     }
 
-    public float getGuideOpacity() {
-        return 1f - (float) successes / SUCCESSES_TO_HIDE_GUIDE;
+    private void updateGuide() {
+        guide.setAlpha(1f - (float) successes / SUCCESSES_TO_HIDE_GUIDE);
+        replay.setEnabled(successes < SUCCESSES_TO_HIDE_GUIDE);
     }
 
     public boolean isFeedbackShowing() {
         return feedbackShowing;
     }
 
-    public void showFeedback(boolean correct, Runnable reloadGuide) {
+    public void showFeedback(boolean correct) {
         if (feedbackShowing) return;
         feedbackShowing = true;
         if (correct) successes = Math.min(SUCCESSES_TO_HIDE_GUIDE, successes + 1);
+        overlay.stop();
+        replay.setEnabled(false);
         check.setEnabled(false);
         clear.setEnabled(false);
         canvas.setEnabled(false);
@@ -89,7 +114,7 @@ public final class ExerciseSession {
             feedback.clearAnimation();
             feedback.setVisibility(View.GONE);
             canvas.clearCanvas();
-            if (correct) reloadGuide.run();
+            updateGuide();
             canvas.setEnabled(true);
             clear.setEnabled(true);
             check.setEnabled(true);

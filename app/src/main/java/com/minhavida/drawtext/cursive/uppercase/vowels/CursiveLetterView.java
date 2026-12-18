@@ -1,6 +1,7 @@
 package com.minhavida.drawtext.cursive.uppercase.vowels;
 
 import com.minhavida.drawtext.R;
+import com.minhavida.drawtext.TracingDemo;
 
 import android.content.Context;
 import android.content.res.XmlResourceParser;
@@ -24,17 +25,9 @@ public class CursiveLetterView extends View {
     private static final float WIDTH = 320f;
     private static final float HEIGHT = 360f;
     private static final float TOP_GUIDE = 76f;
-    private static final float UNITS_PER_MS = 0.18f;
-    private static final long START_PAUSE_MS = 350L;
-    private static final long STROKE_PAUSE_MS = 260L;
     private static final int INPUT_SUPERSAMPLING = 4;
     private final Paint guidePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
-    // The pointer's hot spot is the tip at (0, 0).
-    private final Path cursor = PathParser.createPathFromPathData(
-            "M0,0 L0,26 L7,19 L12,30 L18,27 L13,17 L23,17 Z");
-    private final Paint cursorFill = new Paint(Paint.ANTI_ALIAS_FLAG);
-    private final Paint cursorOutline = new Paint(Paint.ANTI_ALIAS_FLAG);
-    private final Path trace = new Path();
+    private TracingDemo demo;
     private final float[] position = new float[2];
     private PathMeasure[] measures;
     private final Paint inkPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -45,8 +38,6 @@ public class CursiveLetterView extends View {
     private Path[] guide;
     private final Path drawing = new Path();
     private final ArrayList<Float> points = new ArrayList<>();
-    private boolean tracing;
-    private long traceStart = -1L;
     private float scale = 1f;
     private float offsetX;
     private float offsetY;
@@ -56,8 +47,6 @@ public class CursiveLetterView extends View {
         super(context, attrs);
         configureStroke(guidePaint, Color.rgb(177, 164, 203), 9f);
         guidePaint.setPathEffect(new DashPathEffect(new float[]{2f, 13f}, 0f));
-        cursorFill.setColor(Color.rgb(36, 28, 52));
-        configureStroke(cursorOutline, Color.WHITE, 3.5f);
         configureStroke(inkPaint, Color.rgb(89, 53, 158), 6f);
         configureStroke(modelInkPaint, Color.WHITE, 1.5f);
         configureStroke(linePaint, Color.rgb(224, 218, 236), 1f);
@@ -97,6 +86,7 @@ public class CursiveLetterView extends View {
             for (int i = 0; i < guide.length; i++) {
                 measures[i] = new PathMeasure(guide[i], false);
             }
+            demo = new TracingDemo(this, measures, HEIGHT);
             clearDrawing();
         } catch (java.io.IOException | org.xmlpull.v1.XmlPullParserException error) {
             throw new IllegalStateException("Unable to load cursive letter drawable", error);
@@ -137,55 +127,20 @@ public class CursiveLetterView extends View {
             canvas.drawText(String.valueOf(i + 1), labelX, labelY, labelPaint);
         }
         canvas.drawPath(drawing, inkPaint);
-        if (tracing) drawDemonstration(canvas);
+        demo.draw(canvas);
         canvas.restore();
     }
 
     public void showTracing() {
         if (guidePaint.getAlpha() == 0 || drawingStroke || !isEnabled()) return;
-        traceStart = -1L;
-        tracing = true;
-        invalidate();
-    }
-
-    private void drawDemonstration(Canvas canvas) {
-        // Start on the first visible frame, after the exercise has loaded.
-        long now = getDrawingTime();
-        if (traceStart < 0) traceStart = now;
-        long elapsed = Math.max(0L, now - traceStart - START_PAUSE_MS);
-        trace.rewind();
-        for (PathMeasure stroke : measures) {
-            float length = stroke.getLength();
-            long duration = Math.round(length / UNITS_PER_MS);
-            // Keep the tip still briefly before lifting it to start the next stroke.
-            if (elapsed < duration + STROKE_PAUSE_MS) {
-                float distance = Math.min(length, elapsed * UNITS_PER_MS);
-                stroke.getSegment(0, distance, trace, true);
-                stroke.getPosTan(distance, position, null);
-                canvas.drawPath(trace, inkPaint);
-                canvas.save();
-                canvas.translate(position[0], position[1]);
-                canvas.drawPath(cursor, cursorOutline);
-                canvas.drawPath(cursor, cursorFill);
-                canvas.restore();
-                postInvalidateOnAnimation();
-                return;
-            }
-            stroke.getSegment(0, length, trace, true);
-            elapsed -= duration + STROKE_PAUSE_MS;
-        }
-        stopDemonstration();
-    }
-
-    private void stopDemonstration() {
-        tracing = false;
+        demo.start();
     }
 
     public void setGuideOpacity(float opacity) {
         int alpha = Math.round(opacity * 255f);
         guidePaint.setAlpha(alpha);
         labelPaint.setAlpha(alpha);
-        if (alpha == 0) stopDemonstration();
+        if (alpha == 0) demo.stop();
         invalidate();
     }
 
@@ -234,7 +189,7 @@ public class CursiveLetterView extends View {
     }
 
     public void clearDrawing() {
-        stopDemonstration();
+        demo.stop();
         drawingStroke = false;
         drawing.reset();
         points.clear();
@@ -269,7 +224,7 @@ public class CursiveLetterView extends View {
         float y = Math.max(0f, Math.min(HEIGHT, (event.getY() - offsetY) / scale));
         switch (event.getActionMasked()) {
             case MotionEvent.ACTION_DOWN:
-                stopDemonstration();
+                demo.stop();
                 if (getParent() != null) getParent().requestDisallowInterceptTouchEvent(true);
                 drawingStroke = true;
                 points.add(Float.NaN); points.add(Float.NaN);
@@ -306,7 +261,7 @@ public class CursiveLetterView extends View {
 
     @Override
     protected void onDetachedFromWindow() {
-        stopDemonstration();
+        demo.stop();
         super.onDetachedFromWindow();
     }
 }
